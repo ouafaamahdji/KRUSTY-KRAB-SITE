@@ -7,6 +7,9 @@ dotenv.config();
 
 const authRoutes = require("./routes/authRoutes");
 const menuRoutes = require("./routes/menuRoutes");
+const recipeRoutes = require("./routes/recipeRoutes");
+
+const auth = require("./middleware/auth");
 
 const app = express();
 
@@ -15,24 +18,21 @@ app.use(cors());
 app.set("view engine", "ejs");
 app.use(express.urlencoded({ extended: true }));
 
-// API
+// API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/menu", menuRoutes);
+app.use("/api/recipes", auth, recipeRoutes); // protéger les API avec JWT
 
-// PAGES
+// Pages
 app.get("/", (req, res) => res.render("index"));
 app.get("/menu", require("./controllers/menuController").renderMenuPage);
 
-// login UI
+// login/register pages
 app.get("/login", (req, res) => res.render("login"));
 app.get("/register", (req, res) => res.render("register"));
 
-// add item UI (protected)
-const auth = require("./middleware/auth");
-
+// add/edit menu items
 app.get("/menu/add", (req, res) => res.render("addMenuItem"));
-
-// Page modification (protégée)
 app.get("/menu/edit/:id", async (req, res) => {
     const MenuItem = require("./models/menuItem");
     try {
@@ -44,11 +44,24 @@ app.get("/menu/edit/:id", async (req, res) => {
     }
 });
 
-const PORT = process.env.PORT || 3000;
+// Recipes pages
+// Render the recipes page without server-side auth so the client can show the login form
+// and then call the protected API endpoints with a JWT. API routes remain protected.
+app.get("/recipes", (req, res) => {
+    res.render("recipes");
+});
 
+app.get("/recipes/add", (req, res) => res.render("addRecipe"));
+app.get("/recipes/edit/:id", async (req, res) => {
+    const Recipe = require("./models/Recipe");
+    const recipe = await Recipe.findById(req.params.id);
+    res.render("editRecipe", { recipe });
+});
+
+const PORT = process.env.PORT || 3000;
 mongoose.connect(process.env.MONGO_URI)
-.then(() => {
-    console.log("MongoDB connected");
-    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-})
-.catch(err => console.log(err));
+    .then(() => {
+        console.log("MongoDB connected");
+        app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+    })
+    .catch(err => console.log(err));

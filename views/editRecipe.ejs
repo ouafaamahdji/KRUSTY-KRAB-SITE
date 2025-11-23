@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifier une recette</title>
+</head>
+<body>
+    <h1>Modifier la recette</h1>
+
+    <form id="editRecipeForm">
+        <label>Nom :</label>
+        <input type="text" name="name" value="<%= recipe.name %>" required><br><br>
+
+        <label>Prix (DZD) :</label>
+        <input type="number" name="price" value="<%= recipe.price %>"><br><br>
+
+        <label>Ingrédients (séparés par des virgules) :</label><br>
+        <textarea name="ingredients" required><%= recipe.ingredients.join(",") %></textarea><br><br>
+
+        <label>Étapes (séparées par des virgules) :</label><br>
+        <textarea name="steps" required><%= recipe.steps.join(",") %></textarea><br><br>
+
+        <button type="submit">Mettre à jour</button>
+    </form>
+
+    <script>
+        const token = localStorage.getItem("token");
+        if (!token) {
+            alert("Vous devez être connecté !");
+            window.location.href = "/login";
+        }
+
+        document.getElementById("editRecipeForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const data = {
+                name: formData.get("name"),
+                price: Number(formData.get("price")),
+                ingredients: formData.get("ingredients").split(","),
+                steps: formData.get("steps").split(",")
+            };
+
+            const recipeId = "<%= recipe._id %>";
+
+            const res = await fetch("/api/recipes/" + recipeId, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify(data)
+            });
+
+            if (res.ok) {
+                alert("Recette mise à jour !");
+                window.location.href = "/recipes";
+            } else {
+                const json = await res.json();
+                alert(json.error || "Erreur lors de la mise à jour");
+            }
+        });
+    </script>
+</body>
+</html>

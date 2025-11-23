@@ -1,19 +1,21 @@
 const jwt = require("jsonwebtoken");
 
 module.exports = (req, res, next) => {
-    const header = req.headers.authorization;
-
-    if (!header) {
+    const authHeader = req.headers["authorization"];
+    console.log('auth middleware: Authorization header =', authHeader);
+    const token = authHeader?.split(" ")[1];
+    if (!token) {
+        console.warn('auth middleware: no token provided');
         return res.status(401).json({ error: "Access denied" });
     }
 
-    const token = header.split(" ")[1];
-
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        console.log('auth middleware: token decoded =', decoded);
         req.user = decoded;
         next();
-    } catch (e) {
+    } catch (err) {
+        console.error('auth middleware: token verification failed', err && err.message);
         res.status(401).json({ error: "Invalid token" });
     }
 };

@@ -38,6 +38,14 @@ document.querySelectorAll(".deleteBtn").forEach(btn => {
 });
 </script>
 
+<button id="logoutBtn">Logout</button>
+<script>
+document.getElementById("logoutBtn").addEventListener("click", () => {
+    localStorage.removeItem("token"); // supprime le token
+    window.location.href = "/login";  // redirige vers la page login
+});
+</script>
+
 
     <a href="/">Retour à l'accueil</a>
 </body>

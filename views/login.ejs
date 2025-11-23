@@ -2,49 +2,50 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Connexion</title>
+    <title>Se connecter</title>
+    <style>label{display:block;margin-top:8px}</style>
 </head>
-
 <body>
-    <h1>🔐 Connexion</h1>
+    <h1>Se connecter</h1>
 
     <form id="loginForm">
         <label>Nom d'utilisateur :</label>
-        <input type="text" name="username" required><br><br>
+        <input type="text" name="username" required>
 
         <label>Mot de passe :</label>
-        <input type="password" name="password" required><br><br>
+        <input type="password" name="password" required>
 
         <button type="submit">Se connecter</button>
     </form>
 
-    <br>
-
-    <p>Vous n'avez pas de compte ? 
-        <a href="/register">Créer un nouveau compte</a>
-    </p>
+    <p>Pas encore de compte ? <a href="/register">Créer un compte</a></p>
 
     <script>
-        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        document.getElementById("loginForm").addEventListener("submit", async e => {
             e.preventDefault();
-
             const data = Object.fromEntries(new FormData(e.target).entries());
 
-            const res = await fetch("/api/auth/login", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(data)
-            });
+            try {
+                const res = await fetch("/api/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
 
-            const json = await res.json();
+                const json = await res.json();
 
-            if (json.token) {
-                localStorage.setItem("token", json.token);
-                window.location.href = "/menu/add";
-            } else {
-                alert(json.error || "Erreur de connexion");
+                if (json.token) {
+                    localStorage.setItem("token", json.token);
+                    // Redirection vers la page stockée ou /recipes par défaut
+                    const lastPage = sessionStorage.getItem("lastPage") || "/recipes";
+                    sessionStorage.removeItem("lastPage");
+                    window.location.href = lastPage;
+                } else {
+                    alert(json.error || "Erreur lors de la connexion");
+                }
+            } catch (err) {
+                console.error('Login request failed', err);
+                alert('Erreur réseau lors de la connexion');
             }
         });
     </script>

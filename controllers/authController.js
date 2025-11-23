@@ -28,22 +28,15 @@ exports.register = async (req, res) => {
 exports.login = async (req, res) => {
     const { username, password } = req.body;
 
-    try {
-        const user = await User.findOne({ username });
-        if (!user) return res.status(400).json({ error: "User not found" });
+    const user = await User.findOne({ username });
+    if (!user) return res.status(400).json({ error: "User not found" });
 
-        const isMatch = await user.matchPassword(password);
-        if (!isMatch) return res.status(400).json({ error: "Wrong password" });
+    const isMatch = await user.matchPassword(password); // bcrypt compare
+    if (!isMatch) return res.status(400).json({ error: "Wrong password" });
 
-        const token = jwt.sign(
-            { id: user._id, username: user.username },
-            process.env.JWT_SECRET,
-            { expiresIn: "2h" }
-        );
+    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "1h" });
 
-        res.json({ token });
-    } catch (err) {
-        console.log("Login error:", err);
-        res.status(500).json({ error: "Login failed" });
-    }
+    console.log("Login success, token:", token); // 🔹 vérification
+    res.json({ token });
 };
+

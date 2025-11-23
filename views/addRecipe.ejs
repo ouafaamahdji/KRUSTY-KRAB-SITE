@@ -1,0 +1,25 @@
+<h1>Ajouter une recette</h1>
+<form id="addForm">
+  <input type="text" name="name" placeholder="Nom" required><br>
+  <textarea name="description" placeholder="Description"></textarea><br>
+  <button type="submit">Ajouter</button>
+</form>
+
+<script>
+const token = localStorage.getItem("token");
+if (!token) window.location.href = "/login";
+
+document.getElementById("addForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target).entries());
+  const res = await fetch("/api/recipes", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token
+    },
+    body: JSON.stringify(data)
+  });
+  if (res.ok) window.location.href = "/recipes";
+});
+</script>

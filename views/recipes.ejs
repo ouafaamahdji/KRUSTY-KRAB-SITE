@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Recettes du Krusty Krab</title>
+</head>
+<body>
+  <h1>Recettes du Krusty Krab</h1>
+  <button onclick="window.location.href='/recipes/add'">Ajouter une recette</button>
+  <button onclick="logout()">Déconnexion</button>
+  <button onclick="window.location.href='/'">Retour à l'accueil</button>
+
+  <ul id="recipeList"></ul>
+
+  <script>
+   const token = localStorage.getItem("token");
+    console.log('recipes: stored token =', token);
+    if (!token || token === 'undefined') {
+      // Si pas connecté → rediriger vers login
+      console.warn('No valid token found, redirecting to /login');
+      sessionStorage.setItem("lastPage", window.location.pathname);
+      window.location.href = "/login";
+    }
+
+
+    async function loadRecipes() {
+      const res = await fetch("/api/recipes", {
+        headers: { "Authorization": "Bearer " + token }
+      });
+      if (res.status === 401) {
+        alert("Vous devez vous reconnecter");
+        localStorage.removeItem("token");
+        window.location.href = "/login";
+        return;
+      }
+      const recipes = await res.json();
+      const list = document.getElementById("recipeList");
+      list.innerHTML = "";
+      recipes.forEach(r => {
+        const li = document.createElement("li");
+        li.innerHTML = `${r.name} - ${r.description} 
+          <button onclick="editRecipe('${r._id}')">Modifier</button>
+          <button onclick="deleteRecipe('${r._id}')">Supprimer</button>`;
+        list.appendChild(li);
+      });
+    }
+
+    async function deleteRecipe(id) {
+      const res = await fetch("/api/recipes/" + id, {
+        method: "DELETE",
+        headers: { "Authorization": "Bearer " + token }
+      });
+      if (res.ok) loadRecipes();
+    }
+
+    function editRecipe(id) {
+      window.location.href = `/recipes/edit/${id}`;
+    }
+
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "/login";
+    }
+
+    loadRecipes();
+  </script>
+</body>
+</html>
