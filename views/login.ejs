@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion</title>
+</head>
+
+<body>
+    <h1>🔐 Connexion</h1>
+
+    <form id="loginForm">
+        <label>Nom d'utilisateur :</label>
+        <input type="text" name="username" required><br><br>
+
+        <label>Mot de passe :</label>
+        <input type="password" name="password" required><br><br>
+
+        <button type="submit">Se connecter</button>
+    </form>
+
+    <br>
+
+    <p>Vous n'avez pas de compte ? 
+        <a href="/register">Créer un nouveau compte</a>
+    </p>
+
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const data = Object.fromEntries(new FormData(e.target).entries());
+
+            const res = await fetch("/api/auth/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+
+            const json = await res.json();
+
+            if (json.token) {
+                localStorage.setItem("token", json.token);
+                window.location.href = "/menu/add";
+            } else {
+                alert(json.error || "Erreur de connexion");
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifier un plat</title>
+</head>
+<body>
+    <h1>Modifier le plat</h1>
+
+    <form id="editForm">
+        <input type="text" name="name" placeholder="Nom" value="<%= item.name %>" required><br>
+        <input type="number" name="price" placeholder="Prix" value="<%= item.price %>" required><br>
+        <textarea name="description" placeholder="Description"><%= item.description %></textarea><br>
+        <button type="submit">Modifier</button>
+    </form>
+
+    <a href="/menu">Retour au menu</a>
+
+    <script>
+        const token = localStorage.getItem("token");
+        if (!token) window.location.href = "/login";
+
+        document.getElementById("editForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.target).entries());
+
+            const res = await fetch("/api/menu/<%= item._id %>", {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify(data)
+            });
+
+            if (res.ok) window.location.href = "/menu";
+            else alert("Erreur lors de la modification");
+        });
+    </script>
+</body>
+</html>

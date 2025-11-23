@@ -1,0 +1,45 @@
+<h1>Ajouter un plat</h1>
+
+<form id="addForm">
+  <input type="text" name="name" placeholder="Nom" required><br><br>
+
+  <input type="number" name="price" placeholder="Prix (DZD)" required><br><br>
+
+  <textarea name="description" placeholder="Description" required></textarea><br><br>
+
+  <button type="submit">Ajouter</button>
+</form>
+
+<script>
+  // on récupère le token stocké après login
+  const token = localStorage.getItem("token");
+
+  // si pas de token -> redirection vers login
+  if (!token) {
+    window.location.href = "/login";
+  }
+
+  // soumission du formulaire
+  document.getElementById("addForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const form = new FormData(e.target);
+    const data = Object.fromEntries(form.entries());
+
+    const res = await fetch("/api/menu", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify(data)
+    });
+
+    if (res.ok) {
+      alert("Plat ajouté avec succès !");
+      window.location.href = "/menu";
+    } else {
+      alert("Erreur lors de l'ajout du plat");
+    }
+  });
+</script>

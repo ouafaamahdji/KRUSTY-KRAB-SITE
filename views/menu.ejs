@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Menu Krusty Krab</title>
+</head>
+<body>
+    <h1>🍔 Menu du Krusty Krab</h1>
+
+    <a href="/menu/add">Ajouter un nouveau plat</a>
+    <ul>
+<% items.forEach(item => { %>
+    <li>
+        <strong><%= item.name %></strong> - <%= item.price %> DZD <br>
+        <%= item.description %> <br>
+        <a href="/menu/edit/<%= item._id %>">Modifier</a> |
+        <button class="deleteBtn" data-id="<%= item._id %>">Supprimer</button>
+    </li>
+<% }) %>
+</ul>
+
+<script>
+const token = localStorage.getItem("token");
+
+document.querySelectorAll(".deleteBtn").forEach(btn => {
+    btn.addEventListener("click", async () => {
+        if (!confirm("Voulez-vous vraiment supprimer ce plat ?")) return;
+        const id = btn.dataset.id;
+        const res = await fetch("/api/menu/" + id, {
+            method: "DELETE",
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+        if (res.ok) window.location.reload();
+        else alert("Erreur lors de la suppression");
+    });
+});
+</script>
+
+
+    <a href="/">Retour à l'accueil</a>
+</body>
+</html>
